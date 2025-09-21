@@ -1,50 +1,43 @@
 (function (moduleName, env, definition) {
   if (typeof module !== 'undefined' && module.exports) {
     // exports
-    env[moduleName] = definition(); // -> exports = module.exports
+    env[moduleName] = definition();
   } else {
     // window
     env[moduleName] = definition();
   }
 })('Calculator', this, function () {
   class Calculator {
-    static validNumbers(nums) {
-      return nums.some((num) => !isNaN(num));
+    static #toNumbers(nums) {
+      const parsed = nums.map((n) => parseFloat(n));
+      if (parsed.some((n) => Number.isNaN(n))) {
+        throw new TypeError('Invalid parameters, please provide numbers.');
+      }
+      return parsed;
     }
 
     static add(...nums) {
-      if (!Calculator.validNumbers(nums))
-        throw new TypeError('Invalid parameters, please provide numbers.');
+      const values = Calculator.#toNumbers(nums);
 
-      return nums.reduce(
-        (accumlator, curr) => parseFloat(accumlator) + parseFloat(curr),
-        0
-      );
+      return values.reduce((accumlator, curr) => accumlator + curr, 0);
     }
     static subtract(...nums) {
-      if (!Calculator.validNumbers(nums))
-        throw new TypeError('Invalid parameters, please provide numbers.');
+      const values = Calculator.#toNumbers(nums);
 
-      return nums.reduce(
-        (accumlator, curr) => parseFloat(accumlator) - parseFloat(curr)
-      );
+      return values.reduce((accumlator, curr) => accumlator - curr);
     }
     static multiply(...nums) {
-      if (!Calculator.validNumbers(nums))
-        throw new TypeError('Invalid parameters, please provide numbers.');
+      const values = Calculator.#toNumbers(nums);
+      if (values.length === 0) return 0;
 
-      return nums.reduce(
-        (accumlator, curr) => parseFloat(accumlator) * parseFloat(curr),
-        1
-      );
+      return values.reduce((accumlator, curr) => accumlator * curr, 1);
     }
     static divide(...nums) {
-      if (!Calculator.validNumbers(nums))
-        throw new TypeError('Invalid parameters, please provide numbers.');
+      const values = Calculator.#toNumbers(nums);
 
-      return nums.reduce((accumlator, curr) => {
+      return values.reduce((accumlator, curr) => {
         if (curr == 0) throw new Error('Invalid divison opeartion by zero.');
-        return parseFloat(accumlator) / parseFloat(curr);
+        return accumlator / curr;
       });
     }
   }
